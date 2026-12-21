@@ -23,7 +23,12 @@ painting and all sound is synthesized WebAudio (rain hush included):
 no assets, no library, no network.
 
 **Controls:** mouse to search and work the locks · number keys type the
-keypad · Esc closes a close-up · H hint · M mute · R play again.
+keypad · Esc closes a close-up · H hint · J field journal (entries unlock
+as clues are found, arrow keys turn pages) · M mute · R play again.
+The room lives while you think: dust in the lamplight, rain stippling the
+flood sheen, lightning through the window, and a brass tide gauge on the
+left wall creeping upward as minutes pass. Honours remember how you
+escaped — clean hands, swift tide, archive scholar — and toast in brass.
 
 ## Play it
 
@@ -38,7 +43,8 @@ node serve.ts        # then open http://localhost:8080
 - `game/` — the playable game (`index.html` + `src/` ES modules:
   `state.js` puzzle chain, `art-room.js` the room, `art-zooms.js`
   close-ups, `hud.js` inventory and screens, `audio.js` synth sound,
-  `main.js` input and hotspots)
+  `ambience.js` dust/ripples/tide gauge/lightning, `achievements.js`
+  honours, `journal.js` the field journal, `main.js` input and hotspots)
 - `main.ts` — hands the game in: copies `game/` and `screenshots/` to
   `/output` and writes the dossier with `vendor/makefun-game.ts`
 - `screenshots/` — four real renders of the game (room, door locks,

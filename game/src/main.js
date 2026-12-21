@@ -8,6 +8,9 @@ import { drawRoom, W, H } from './art-room.js';
 import { drawDoorZoom, drawDeskZoom, drawClockZoom, drawShelfZoom, drawPaintingZoom, drawVentZoom, PANEL, DOOR_UI } from './art-zooms.js';
 import { drawHud, drawInventory, drawMessage, drawToast, drawHoverLabel, drawTitle, drawEscaped, HINT_BTN, MUTE_BTN, INV_SLOT } from './hud.js';
 import { ensureAudio, toggleMute, isMuted, sfx } from './audio.js';
+import { drawAmbience, drawAmbienceExtra, ambienceSummary } from './ambience.js';
+import { pollHonours, drawHonourToast, drawHonourStrip, resetHonours } from './achievements.js';
+import { drawJournal, toggleJournal, closeJournal, journalOpen, journalClick, turnJournalPage } from './journal.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -92,7 +95,7 @@ function roomClick(id, now) {
     } else fruitless(now, 'Just damp floorboards under the rug now.');
   } else if (id === 'window') {
     sfx.thunder();
-    fruitless(now, 'The tide is up to the sill and rising. The door is the only way out.');
+    fruitless(now, `${ambienceSummary(state, now)} The door is the only way out.`);
   } else if (id === 'door' || id === 'desk' || id === 'clock' || id === 'shelf' || id === 'painting' || id === 'vent') {
     state.zoom = id;
     sfx.click();
@@ -250,6 +253,8 @@ function begin(now) {
 function restart() {
   state = freshState();
   lastProgressAt = performance.now();
+  resetHonours();
+  closeJournal();
 }
 
 canvas.addEventListener('mousemove', (ev) => {
@@ -267,6 +272,7 @@ canvas.addEventListener('click', (ev) => {
   ensureAudio();
   const p = toGame(ev);
   const now = performance.now();
+  if (journalOpen()) { journalClick(p, state); sfx.click(); return; }
   if (inside(p, MUTE_BTN)) { toggleMute(); return; }
   if (state.screen === 'title') { begin(now); sfx.click(); return; }
   if (state.screen === 'escaped') {
@@ -285,7 +291,14 @@ canvas.addEventListener('click', (ev) => {
 window.addEventListener('keydown', (ev) => {
   const now = performance.now();
   ensureAudio();
-  if (ev.key === 'Escape' && state.zoom) state.zoom = null;
+  if ((ev.key === 'j' || ev.key === 'J') && state.screen !== 'title') {
+    toggleJournal(state);
+    sfx.click();
+  }
+  else if (journalOpen() && ev.key === 'ArrowLeft') turnJournalPage(-1, state);
+  else if (journalOpen() && ev.key === 'ArrowRight') turnJournalPage(1, state);
+  else if (ev.key === 'Escape' && journalOpen()) closeJournal();
+  else if (ev.key === 'Escape' && state.zoom) state.zoom = null;
   else if (ev.key === 'Enter' && state.screen === 'title') begin(now);
   else if ((ev.key === 'h' || ev.key === 'H') && state.screen === 'room') useHint(now);
   else if (ev.key === 'm' || ev.key === 'M') toggleMute();
@@ -346,6 +359,9 @@ function frame(now) {
     state.doorSwing = Math.min(1, state.doorSwing + 0.008);
   }
   drawRoom(ctx, state, now);
+  drawAmbience(ctx, state, now);
+  drawAmbienceExtra(ctx, state, now);
+  pollHonours(state, now);
   // hover outline on the room hotspot
   if (state.screen === 'room' && !state.zoom && state.hover) {
     const hit = HOTSPOTS.find((h) => h.id === state.hover);
@@ -371,6 +387,9 @@ function frame(now) {
   drawInventory(ctx, state, now);
   if (state.screen === 'room') drawMessage(ctx, state, now);
   drawToast(ctx, state, now);
+  drawHonourToast(ctx, now);
+  if (state.screen === 'escaped') drawHonourStrip(ctx, W / 2, 592, now);
+  drawJournal(ctx, state, now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
