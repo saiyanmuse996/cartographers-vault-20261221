@@ -253,3 +253,152 @@ export function journalClick(p, state) {
   else closeJournal();
   return true;
 }
+
+// ---- marginalia -------------------------------------------------------------
+// The cartographer doodled in the margins: a compass rose that slowly turns,
+// tide arrows, a tiny vault door with its three locks, and a gull. These
+// sketches fade in on pages whose entries are legible, like ink remembering.
+function drawCompassRose(ctx, x, y, r, now) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(now / 3400) * 0.14);
+  ctx.strokeStyle = 'rgba(93,69,29,0.75)';
+  ctx.fillStyle = 'rgba(93,69,29,0.75)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const ang = (i * Math.PI) / 4;
+    const long = i % 2 === 0;
+    const len = long ? r * 0.96 : r * 0.58;
+    const spread = long ? 0.16 : 0.22;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(ang - spread) * r * 0.14, Math.sin(ang - spread) * r * 0.14);
+    ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+    ctx.lineTo(Math.cos(ang + spread) * r * 0.14, Math.sin(ang + spread) * r * 0.14);
+    ctx.closePath();
+    if (i % 2 === 0) ctx.fill();
+    else ctx.stroke();
+  }
+  ctx.font = '700 12px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('N', 0, -r - 11);
+  ctx.restore();
+}
+
+function drawTideArrows(ctx, x, y, now) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(31,111,122,0.8)';
+  ctx.fillStyle = 'rgba(31,111,122,0.8)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  for (let row = 0; row < 3; row++) {
+    const yy = y + row * 17;
+    const sway = Math.sin(now / 620 + row * 1.4) * 4;
+    ctx.beginPath();
+    for (let px = 0; px <= 118; px += 8) {
+      const py = yy + Math.sin(px / 17 + row * 2 + now / 900) * 3;
+      if (px === 0) ctx.moveTo(x + px + sway, py);
+      else ctx.lineTo(x + px + sway, py);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 126 + sway, yy);
+    ctx.lineTo(x + 112 + sway, yy - 6);
+    ctx.lineTo(x + 112 + sway, yy + 6);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.font = 'italic 600 12px Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('tide still coming', x, y + 62);
+  ctx.restore();
+}
+
+function drawVaultSketch(ctx, x, y, state) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = 'rgba(61,44,20,0.85)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-34, -52, 68, 104);
+  ctx.beginPath();
+  ctx.moveTo(-34, -52);
+  ctx.lineTo(0, -72);
+  ctx.lineTo(34, -52);
+  ctx.stroke();
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-34 + i * 17, -50);
+    ctx.lineTo(-34 + i * 17, 50);
+    ctx.stroke();
+  }
+  const locks = [state.locks.padlock, state.locks.keypad, state.locks.dial];
+  const spots = [[-17, -26], [17, -6], [0, 28]];
+  locks.forEach((openLock, i) => {
+    const [lx, ly] = spots[i];
+    ctx.strokeStyle = openLock ? 'rgba(46,125,91,0.95)' : 'rgba(138,59,46,0.9)';
+    ctx.fillStyle = openLock ? 'rgba(46,125,91,0.25)' : 'rgba(138,59,46,0.18)';
+    ctx.beginPath();
+    ctx.roundRect(lx - 10, ly - 4, 20, 17, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    if (openLock) ctx.arc(lx - 3, ly - 5, 7, Math.PI * 0.9, Math.PI * 2.05);
+    else ctx.arc(lx, ly - 4, 7, Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(61,44,20,0.9)';
+    ctx.font = '700 10px Verdana, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), lx, ly + 5);
+  });
+  ctx.fillStyle = 'rgba(93,69,29,0.9)';
+  ctx.font = 'italic 600 12px Georgia, serif';
+  ctx.fillText('three locks, one door', 0, 68);
+  ctx.restore();
+}
+
+function drawGullSketch(ctx, x, y, now) {
+  const flap = Math.sin(now / 300) * 5;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(61,44,20,0.8)';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 30, y + flap);
+  ctx.quadraticCurveTo(x - 12, y - 11, x, y);
+  ctx.quadraticCurveTo(x + 12, y - 11, x + 30, y + flap);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x + 34, y + 2, 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + 38, y + 3);
+  ctx.lineTo(x + 47, y + 6);
+  ctx.stroke();
+  ctx.font = 'italic 600 12px Georgia, serif';
+  ctx.fillStyle = 'rgba(93,69,29,0.85)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('the gull knows the way out', x, y + 26);
+  ctx.restore();
+}
+
+// Marginalia layer for the open journal, drawn over the paper margins.
+export function drawJournalMarginalia(ctx, state, now) {
+  if (!open) return;
+  const legible = unlockedCount(state);
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, 0.35 + legible * 0.12);
+  drawCompassRose(ctx, 336, 512, 34, now);
+  drawTideArrows(ctx, 452, 486, now);
+  drawVaultSketch(ctx, 884, 492, state);
+  drawGullSketch(ctx, 700, 522, now);
+  ctx.restore();
+}

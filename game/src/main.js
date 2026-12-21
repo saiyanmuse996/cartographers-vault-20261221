@@ -10,7 +10,7 @@ import { drawHud, drawInventory, drawMessage, drawToast, drawHoverLabel, drawTit
 import { ensureAudio, toggleMute, isMuted, sfx } from './audio.js';
 import { drawAmbience, drawAmbienceExtra, ambienceSummary } from './ambience.js';
 import { pollHonours, drawHonourToast, drawHonourStrip, drawHonourWhisper, resetHonours } from './achievements.js';
-import { drawJournal, toggleJournal, closeJournal, journalOpen, journalClick, turnJournalPage } from './journal.js';
+import { drawJournal, drawJournalMarginalia, toggleJournal, closeJournal, journalOpen, journalClick, turnJournalPage } from './journal.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -391,6 +391,7 @@ function frame(now) {
   drawHonourWhisper(ctx, state, now);
   if (state.screen === 'escaped') drawHonourStrip(ctx, W / 2, 592, now);
   drawJournal(ctx, state, now);
+  drawJournalMarginalia(ctx, state, now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
