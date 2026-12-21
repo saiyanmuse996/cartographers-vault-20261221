@@ -240,3 +240,90 @@ export function honourLine() {
   if (got.length === 0) return 'No honours yet — the room is still deciding.';
   return got.map((h) => h.title).join(' · ');
 }
+
+// ---- next honour whisper ----------------------------------------------------
+// A faint line in the lower-left corner names the nearest unearned honour
+// whose condition is already partly met, so honours feel like a trail of
+// breadcrumbs rather than a hidden checklist. It stays silent on the title
+// screen, inside close-ups, and once every honour is earned.
+const WHISPERS = [
+  {
+    id: 'first-find',
+    ready: (s) => !s.inventory.includes('brassKey'),
+    line: 'Next honour: Plain Sight — something small hides in plain sight.',
+  },
+  {
+    id: 'toolbox',
+    ready: (s) => s.inventory.length >= 1,
+    line: 'Next honour: Toolbox — carry the screwdriver and the crank.',
+  },
+  {
+    id: 'full-pockets',
+    ready: (s) => s.inventory.length >= 2,
+    line: 'Next honour: Full Pockets — hold all four found things.',
+  },
+  {
+    id: 'first-lock',
+    ready: (s) => s.inventory.length >= 3,
+    line: 'Next honour: First Bolt — any one lock will do.',
+  },
+  {
+    id: 'scholar',
+    ready: (s) => s.clicks >= 12,
+    line: 'Next honour: Archive Scholar — keep searching the room.',
+  },
+  {
+    id: 'clean-hands',
+    ready: (s) => s.hintsUsed === 0 && s.clicks >= 6,
+    line: 'Next honour: Clean Hands — escape without a hint.',
+  },
+];
+
+export function nextHonourWhisper(state) {
+  for (const whisper of WHISPERS) {
+    if (earned.has(whisper.id)) continue;
+    if (whisper.ready(state)) return whisper.line;
+  }
+  const remaining = HONOURS.filter((h) => !earned.has(h.id));
+  if (remaining.length === 0) return 'Every honour earned. The vault applauds.';
+  return `Next honour: ${remaining[0].title} — ${remaining[0].detail}.`;
+}
+
+export function drawHonourWhisper(ctx, state, now) {
+  if (state.screen !== 'room' || state.zoom) return;
+  const line = nextHonourWhisper(state);
+  if (!line) return;
+  ctx.save();
+  ctx.font = 'italic 600 13.5px Georgia, serif';
+  const w = ctx.measureText(line).width + 44;
+  const x = 18;
+  const y = 640 - 44;
+  const breathe = 0.72 + Math.sin(now / 1600) * 0.14;
+  ctx.globalAlpha = breathe;
+  ctx.fillStyle = 'rgba(10,24,30,0.82)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 32, 16);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201,151,63,0.55)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 32, 16);
+  ctx.stroke();
+  drawMedal(ctx, x + 19, y + 15, 9, now);
+  ctx.fillStyle = 'rgba(245,236,216,0.92)';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(line, x + 36, y + 17);
+  ctx.restore();
+}
+
+export function honourProgress() {
+  const got = earned.size;
+  const total = HONOURS.length;
+  return {
+    earned: got,
+    total,
+    fraction: total === 0 ? 1 : got / total,
+    remaining: HONOURS.filter((h) => !earned.has(h.id)).map((h) => h.title),
+  };
+}

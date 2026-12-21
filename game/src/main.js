@@ -9,7 +9,7 @@ import { drawDoorZoom, drawDeskZoom, drawClockZoom, drawShelfZoom, drawPaintingZ
 import { drawHud, drawInventory, drawMessage, drawToast, drawHoverLabel, drawTitle, drawEscaped, HINT_BTN, MUTE_BTN, INV_SLOT } from './hud.js';
 import { ensureAudio, toggleMute, isMuted, sfx } from './audio.js';
 import { drawAmbience, drawAmbienceExtra, ambienceSummary } from './ambience.js';
-import { pollHonours, drawHonourToast, drawHonourStrip, resetHonours } from './achievements.js';
+import { pollHonours, drawHonourToast, drawHonourStrip, drawHonourWhisper, resetHonours } from './achievements.js';
 import { drawJournal, toggleJournal, closeJournal, journalOpen, journalClick, turnJournalPage } from './journal.js';
 
 const canvas = document.getElementById('game');
@@ -388,6 +388,7 @@ function frame(now) {
   if (state.screen === 'room') drawMessage(ctx, state, now);
   drawToast(ctx, state, now);
   drawHonourToast(ctx, now);
+  drawHonourWhisper(ctx, state, now);
   if (state.screen === 'escaped') drawHonourStrip(ctx, W / 2, 592, now);
   drawJournal(ctx, state, now);
   requestAnimationFrame(frame);
