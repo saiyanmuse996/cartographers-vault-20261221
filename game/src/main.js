@@ -8,7 +8,7 @@ import { drawRoom, W, H } from './art-room.js';
 import { drawDoorZoom, drawDeskZoom, drawClockZoom, drawShelfZoom, drawPaintingZoom, drawVentZoom, PANEL, DOOR_UI } from './art-zooms.js';
 import { drawHud, drawInventory, drawMessage, drawToast, drawHoverLabel, drawTitle, drawEscaped, HINT_BTN, MUTE_BTN, INV_SLOT } from './hud.js';
 import { ensureAudio, toggleMute, isMuted, sfx } from './audio.js';
-import { drawAmbience, drawAmbienceExtra, ambienceSummary } from './ambience.js';
+import { drawAmbience, drawAmbienceExtra, drawDawnRays, drawSaltLace, ambienceSummary } from './ambience.js';
 import { pollHonours, drawHonourToast, drawHonourStrip, drawHonourWhisper, resetHonours } from './achievements.js';
 import { drawJournal, drawJournalMarginalia, toggleJournal, closeJournal, journalOpen, journalClick, turnJournalPage } from './journal.js';
 
@@ -361,6 +361,8 @@ function frame(now) {
   drawRoom(ctx, state, now);
   drawAmbience(ctx, state, now);
   drawAmbienceExtra(ctx, state, now);
+  drawDawnRays(ctx, state, now);
+  drawSaltLace(ctx, state, now);
   pollHonours(state, now);
   // hover outline on the room hotspot
   if (state.screen === 'room' && !state.zoom && state.hover) {

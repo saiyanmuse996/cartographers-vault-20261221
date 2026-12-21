@@ -514,3 +514,86 @@ export function drawAmbienceExtra(ctx, state, now) {
   drawHarbour(ctx, now);
   if (state.screen === 'room') drawCandle(ctx, now);
 }
+
+// ---- dawn rays through the keyhole side ------------------------------------
+// As each lock opens, a warmer shaft of dawn leans further into the room
+// from the door side, so progress is visible in the light itself before
+// the escape card ever appears. Rays sway almost imperceptibly.
+export function drawDawnRays(ctx, state, now) {
+  const open = (state.locks.padlock ? 1 : 0)
+    + (state.locks.keypad ? 1 : 0)
+    + (state.locks.dial ? 1 : 0);
+  if (open === 0 || state.zoom) return;
+  const strength = open / 3;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const originX = 778;
+  const originY = 300;
+  const rays = [
+    { angle: 2.62, length: 620, width: 54 },
+    { angle: 2.86, length: 700, width: 72 },
+    { angle: 3.08, length: 640, width: 46 },
+    { angle: 3.32, length: 560, width: 60 },
+  ];
+  rays.forEach((ray, i) => {
+    const sway = Math.sin(now / 2800 + i * 1.7) * 0.018;
+    const ang = ray.angle + sway;
+    const endX = originX + Math.cos(ang) * ray.length;
+    const endY = originY + Math.sin(ang) * ray.length * 0.62;
+    const grad = ctx.createLinearGradient(originX, originY, endX, endY);
+    const alpha = 0.05 + strength * 0.11;
+    grad.addColorStop(0, `rgba(255,214,140,${alpha.toFixed(3)})`);
+    grad.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY - ray.width * 0.18);
+    ctx.lineTo(endX, endY - ray.width);
+    ctx.lineTo(endX, endY + ray.width);
+    ctx.lineTo(originX, originY + ray.width * 0.18);
+    ctx.closePath();
+    ctx.fill();
+  });
+  // warm pool where the light lands on the rug
+  const pool = ctx.createRadialGradient(430, 596, 8, 430, 596, 300);
+  pool.addColorStop(0, `rgba(255,206,120,${(strength * 0.16).toFixed(3)})`);
+  pool.addColorStop(1, 'rgba(255,206,120,0)');
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(430, 596, 300, 44, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ---- salt crystals on the skirting ------------------------------------------
+// Where tide water dried on earlier nights it left lace of salt along the
+// skirting boards, glittering whenever the lamp halo breathes over it.
+const saltCrystals = (() => {
+  const rnd = seeded(90210);
+  const list = [];
+  for (let i = 0; i < 64; i++) {
+    list.push({
+      x: 76 + rnd() * 1128,
+      y: 528 + rnd() * 16,
+      size: 1 + rnd() * 2.6,
+      phase: rnd() * TAU,
+    });
+  }
+  return list;
+})();
+
+export function drawSaltLace(ctx, state, now) {
+  if (state.zoom) return;
+  ctx.save();
+  for (const crystal of saltCrystals) {
+    const glint = 0.25 + 0.75 * Math.max(0, Math.sin(now / 900 + crystal.phase));
+    ctx.fillStyle = `rgba(238,246,244,${(glint * 0.75).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(crystal.x, crystal.y - crystal.size);
+    ctx.lineTo(crystal.x + crystal.size, crystal.y);
+    ctx.lineTo(crystal.x, crystal.y + crystal.size);
+    ctx.lineTo(crystal.x - crystal.size, crystal.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
